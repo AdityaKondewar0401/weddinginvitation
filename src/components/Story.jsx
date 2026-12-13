@@ -43,7 +43,7 @@ export function SaveTheDate({ opened }) {
       </h1>
 
       {/* swaying garland strings framed by a wooden-toned arch, with bells */}
-      <motion.div style={{ y: imgY, position: 'relative', margin: '36px auto 0', width: 330 }}>
+      <motion.div style={{ y: imgY, position: 'relative', margin: '36px auto 0', width: '100%', maxWidth: 330 }}>
         {opened && <Bell side="left" top={-6} delay={1.8} size={0.8} />}
         {opened && <Bell side="right" top={-6} delay={1.95} size={0.8} />}
         <motion.div
