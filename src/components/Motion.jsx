@@ -3,6 +3,13 @@ import { Fragment, useMemo } from 'react';
 
 const ease = [0.22, 1, 0.36, 1];
 
+/*
+  "Soft" motion used across the site: an over-damped spring that glides in and
+  settles without any bounce, and a slow ease that starts gently and melts to a stop.
+*/
+export const SOFT_EASE = [0.16, 1, 0.3, 1];
+export const soft = (delay = 0) => ({ type: 'spring', stiffness: 42, damping: 16, mass: 1, delay });
+
 /* Letters rise into place one by one, out of a soft blur. */
 export function SplitText({ text, delay = 0, stagger = 0.06, style, className, inView = false, show = true, shimmer = false }) {
   const words = [];
@@ -13,8 +20,8 @@ export function SplitText({ text, delay = 0, stagger = 0.06, style, className, i
     show: { transition: { staggerChildren: stagger, delayChildren: delay } },
   };
   const child = {
-    hidden: { opacity: 0, y: '0.6em', rotateX: -70, filter: 'blur(8px)' },
-    show: { opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)', transition: { duration: 1, ease } },
+    hidden: { opacity: 0, y: '0.45em', rotateX: -40, filter: 'blur(8px)' },
+    show: { opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)', transition: { duration: 1.5, ease: SOFT_EASE } },
   };
   const trigger = inView
     ? { initial: 'hidden', whileInView: 'show', viewport: { once: true, amount: 0.6 } }
@@ -131,8 +138,8 @@ export function Bell({ side = 'left', top = 0, delay = 0, size = 1 }) {
       aria-hidden="true"
       style={{ position: 'absolute', top, [side]: 10, originX: 0.5, originY: 0, zIndex: 4, filter: 'drop-shadow(0 6px 6px rgba(60,20,0,.35))' }}
       initial={{ y: -180 }}
-      animate={{ y: 0, rotate: [-9, 9, -9] }}
-      transition={{ y: { type: 'spring', stiffness: 60, damping: 8, delay }, rotate: { duration: 3.4, repeat: Infinity, ease: 'easeInOut', delay: side === 'left' ? 0 : -1.7 } }}
+      animate={{ y: 0, rotate: [-6, 6, -6] }}
+      transition={{ y: { type: 'spring', stiffness: 28, damping: 11, delay }, rotate: { duration: 4.6, repeat: Infinity, ease: 'easeInOut', delay: side === 'left' ? 0 : -1.7 } }}
     >
       <defs>
         <linearGradient id={`brass-${side}`} x1="0" x2="1">

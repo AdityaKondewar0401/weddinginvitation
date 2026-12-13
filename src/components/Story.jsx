@@ -2,7 +2,7 @@ import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react';
 import { wedding } from '../data.js';
 import { downloadIcs } from '../ics.js';
-import { Bell, GoldDust, Petals, SplitText } from './Motion.jsx';
+import { Bell, GoldDust, Petals, SOFT_EASE, soft, SplitText } from './Motion.jsx';
 import { DateBlock, Divider, DrawnMandala, MandalaCorner } from './Decor.jsx';
 import { Reveal } from './Reveal.jsx';
 import garland from '../assets/garland.jpg';
@@ -22,6 +22,9 @@ import sLunch from '../assets/s-lunch.jpg';
 
 const ease = [0.22, 1, 0.36, 1];
 
+// Every image in src/assets, by path, so data.js can name optional photos.
+const assetFiles = import.meta.glob('../assets/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
+
 /* ───────── Save the date ───────── */
 export function SaveTheDate({ opened }) {
   const ref = useRef(null);
@@ -38,7 +41,7 @@ export function SaveTheDate({ opened }) {
       </motion.p>
       <h1 className="names" style={{ fontSize: 76, marginTop: 26, transform: 'translateX(-0.045em)', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18, lineHeight: 1.15 }}>
         <SplitText text={wedding.first} show={opened} delay={0.6} stagger={0.09} />
-        <motion.span style={{ fontSize: 46, color: 'var(--gold)', display: 'inline-block', margin: '2px 0' }} initial={{ opacity: 0, scale: 0.3, rotate: -40 }} animate={opened ? { opacity: 1, scale: 1, rotate: 0 } : {}} transition={{ type: 'spring', stiffness: 120, damping: 10, delay: 1.2 }}>&amp;</motion.span>
+        <motion.span style={{ fontSize: 46, color: 'var(--gold)', display: 'inline-block', margin: '2px 0' }} initial={{ opacity: 0, scale: 0.6, rotate: -12 }} animate={opened ? { opacity: 1, scale: 1, rotate: 0 } : {}} transition={soft(1.2)}>&amp;</motion.span>
         <SplitText text={wedding.second} show={opened} delay={1.4} stagger={0.09} />
       </h1>
 
@@ -69,13 +72,14 @@ export function SaveTheDate({ opened }) {
 export function Ceremony() {
   return (
     <section id="ceremony" className="grain section">
-      <Reveal><h2 className="h-section">Ceremony info</h2></Reveal>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1px 1fr', gap: 18, marginTop: 26 }}>
+      <Reveal><h2 className="h-section center">Ceremony info</h2></Reveal>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 1px minmax(0, 1fr)', columnGap: 14, marginTop: 26 }}>
         {wedding.families.map((f, i) => (
-          <motion.div key={f.role} initial={{ opacity: 0, x: i ? 20 : -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.9, ease }} style={{ gridColumn: i ? 3 : 1, gridRow: 1 }}>
+          <motion.div key={f.role} initial={{ opacity: 0, x: i ? 20 : -20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.9, ease }} style={{ gridColumn: i ? 3 : 1, gridRow: 1, textAlign: 'center' }}>
             <p style={{ font: '400 11px var(--head)', letterSpacing: '.18em', textTransform: 'uppercase', color: 'var(--gold)' }}>{f.role}</p>
             <p className="muted" style={{ fontSize: 13, marginTop: 6 }}>{f.title}</p>
-            {f.names.map((n) => <p key={n} style={{ font: '400 16px/1.4 var(--serif)', color: 'var(--brown)' }}>{n}</p>)}
+            {/* each full name stays on one line; the size eases down on narrow phones so it fits */}
+            {f.names.map((n) => <p key={n} style={{ fontFamily: 'var(--serif)', fontSize: 'clamp(12.5px, 3.75vw, 16px)', lineHeight: 1.5, color: 'var(--brown)', whiteSpace: 'nowrap' }}>{n}</p>)}
             {f.address && <p className="muted" style={{ fontSize: 13, marginTop: 8, lineHeight: 1.5 }}>{f.address}</p>}
           </motion.div>
         ))}
@@ -94,6 +98,60 @@ export function Ceremony() {
         <Reveal><p className="kicker" style={{ marginTop: 18, color: 'var(--brown)' }}>At {wedding.ceremony.time}</p></Reveal>
         <div style={{ marginTop: 18 }}><DateBlock date={wedding.start} /></div>
       </div>
+    </section>
+  );
+}
+
+/* ───────── The two of us ───────── */
+// Uses the photo named in data.js if it is in src/assets, otherwise a placeholder.
+const personPhoto = (file) => (file ? assetFiles[`../assets/${file}`] : null);
+
+function Portrait({ person, role, delay = 0 }) {
+  const photo = personPhoto(person.photo);
+  const arch = '140px 140px 6px 6px';
+  return (
+    <div className="center">
+      <motion.div initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.35 }} style={{ width: 'min(250px, 72%)', margin: '0 auto' }}>
+        <motion.div
+          variants={{ hidden: { clipPath: 'inset(100% 0 0 0 round 140px 140px 6px 6px)' }, show: { clipPath: 'inset(0% 0 0 0 round 140px 140px 6px 6px)', transition: { duration: 1.3, delay, ease: [0.65, 0, 0.35, 1] } } }}
+          style={{ aspectRatio: '4 / 5', borderRadius: arch, overflow: 'hidden', border: '1px solid rgba(185,137,63,.55)', boxShadow: '0 24px 40px -24px rgba(61,33,22,.55)', background: 'linear-gradient(#f8efe1, #efdfc6)', position: 'relative' }}
+        >
+          {photo ? (
+            <motion.img src={photo} alt={`${person.name}, the ${role}`} variants={{ hidden: { scale: 1.15 }, show: { scale: 1, transition: { duration: 1.8, delay, ease: 'easeOut' } } }}
+              style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          ) : (
+            <div aria-label={`Photo of ${person.name} coming soon`} role="img" style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+              <MandalaCorner corner="br" size={150} opacity={0.18} />
+              <MandalaCorner corner="tl" size={110} opacity={0.14} />
+              <span className="names" style={{ fontSize: 110, color: 'var(--gold)', opacity: 0.75 }}>{person.name[0]}</span>
+              <span style={{ font: '400 11px var(--head)', letterSpacing: '.2em', textTransform: 'uppercase', color: 'var(--gold-text)', marginTop: 6 }}>Photo coming soon</span>
+            </div>
+          )}
+        </motion.div>
+      </motion.div>
+      <Reveal delay={0.2}><p className="kicker" style={{ marginTop: 20 }}>The {role}</p></Reveal>
+      <Reveal delay={0.3}><p style={{ font: '400 30px var(--serif)', color: 'var(--wine)', marginTop: 6 }}>{person.name}</p></Reveal>
+      <Reveal delay={0.4}><p style={{ fontStyle: 'italic', color: 'var(--gold-text)', marginTop: 6, maxWidth: 300, marginLeft: 'auto', marginRight: 'auto' }}>{person.line}</p></Reveal>
+    </div>
+  );
+}
+
+export function TwoOfUs() {
+  const { couple } = wedding;
+  return (
+    <section id="couple" className="grain section center" style={{ paddingBottom: 28 }}>
+      <Reveal><p className="kicker">The two of us</p></Reveal>
+      <Reveal delay={0.1}><h2 style={{ font: '400 34px/1.2 var(--serif)', color: 'var(--wine)', marginTop: 10 }}>{wedding.first} &amp; {wedding.second}</h2></Reveal>
+      <Reveal delay={0.2}><p className="muted" style={{ marginTop: 14, lineHeight: 1.75, maxWidth: 340, marginLeft: 'auto', marginRight: 'auto' }}>{couple.intro}</p></Reveal>
+      <div style={{ margin: '26px 0 30px' }}><Divider width={120} /></div>
+      <Portrait person={couple.bride} role="bride" />
+      <div aria-hidden="true" style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '28px 0' }}>
+        <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1 }} style={{ flex: 1, height: 1, background: 'rgba(185,137,63,.45)', originX: 1 }} />
+        <motion.span initial={{ opacity: 0, scale: 0.6, rotate: -20 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true }} transition={soft(0.3)}
+          className="names" style={{ width: 38, height: 38, borderRadius: '50%', border: '1px solid rgba(185,137,63,.6)', display: 'grid', placeItems: 'center', fontSize: 22, color: 'var(--gold)', background: 'var(--cream)' }}>&amp;</motion.span>
+        <motion.span initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 1 }} style={{ flex: 1, height: 1, background: 'rgba(185,137,63,.45)', originX: 0 }} />
+      </div>
+      <Portrait person={couple.groom} role="groom" />
     </section>
   );
 }
@@ -131,7 +189,7 @@ export function Gallery() {
   };
 
   return (
-    <section id="gallery" className="section center" style={{ overflow: 'hidden', paddingLeft: 0, paddingRight: 0 }}>
+    <section id="gallery" className="section center" style={{ overflow: 'hidden', paddingLeft: 0, paddingRight: 0, paddingTop: 28 }}>
       <Reveal><h2 className="h-section">Photo gallery</h2></Reveal>
       <Reveal><p className="muted" style={{ fontSize: 14, marginTop: 6 }}>Sample photos. Yours go here.</p></Reveal>
 
@@ -165,7 +223,7 @@ export function Gallery() {
                 filter: `blur(${a * 5}px) brightness(${d === 0 ? 1 : 0.85})`,
                 opacity: visible ? (d === 0 ? 1 : 0.8 - (a - 1) * 0.35) : 0,
               }}
-              transition={{ type: 'spring', stiffness: 170, damping: 24 }}
+              transition={{ type: 'spring', stiffness: 70, damping: 20 }}
               style={{
                 position: 'absolute', top: 10, left: '50%', marginLeft: -130, width: 260, height: 400,
                 padding: 0, border: 0, borderRadius: 22, overflow: 'hidden', background: '#3d2116',
@@ -198,7 +256,7 @@ export function Gallery() {
 
       <p style={{ font: '400 13px var(--head)', letterSpacing: '.14em', color: 'var(--ink-soft)', marginTop: 14 }}>{i + 1} / {n}</p>
       {!paused && (
-        <motion.p aria-hidden="true" animate={{ x: [0, -10, 0], opacity: [0.5, 1, 0.5] }} transition={{ duration: 2, repeat: Infinity }}
+        <motion.p aria-hidden="true" animate={{ x: [0, -6, 0], opacity: [0.5, 1, 0.5] }} transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
           style={{ fontSize: 13, color: 'var(--ink-soft)', marginTop: 4 }}>
           ‹ Swipe the photos ›
         </motion.p>
@@ -221,7 +279,6 @@ export function Gallery() {
 const mapsLinkFull = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(wedding.venue.mapsQuery)}`;
 
 // Finds the resort photo named in data.js, if one was added to src/assets.
-const assetFiles = import.meta.glob('../assets/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' });
 const venuePhoto = wedding.venue.photo ? assetFiles[`../assets/${wedding.venue.photo}`] : null;
 
 export function WeddingVenue() {
@@ -265,8 +322,8 @@ export function WeddingVenue() {
               <motion.span key={k} animate={{ scale: [0.3, 2.4], opacity: [0.7, 0] }} transition={{ duration: 2.2, repeat: Infinity, delay: 1.2 + k * 1.1, ease: 'easeOut' }}
                 style={{ position: 'absolute', left: -18, top: -9, width: 36, height: 18, borderRadius: '50%', border: '2px solid var(--wine)' }} />
             ))}
-            <motion.svg width="34" height="44" viewBox="0 0 24 32" initial={{ y: -70, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}
-              transition={{ type: 'spring', stiffness: 200, damping: 10, delay: 0.9 }} style={{ position: 'absolute', left: -17, top: -44, filter: 'drop-shadow(0 4px 4px rgba(0,0,0,.4))' }}>
+            <motion.svg width="34" height="44" viewBox="0 0 24 32" initial={{ y: -36, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }}
+              transition={soft(0.9)} style={{ position: 'absolute', left: -17, top: -44, filter: 'drop-shadow(0 4px 4px rgba(0,0,0,.4))' }}>
               <path d="M12 31C12 31 2 19 2 11a10 10 0 0 1 20 0c0 8-10 20-10 20z" fill="#8a1c24" stroke="#fbeee0" strokeWidth="1.4" />
               <circle cx="12" cy="11" r="4" fill="#fbeee0" />
             </motion.svg>
@@ -336,7 +393,7 @@ export function Countdown() {
           {cells.map((c, k) => (
             <span key={k} style={{ position: 'relative', height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', color: c === day ? '#fff' : 'var(--ink)' }}>
               {c === day && (
-                <motion.svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" style={{ position: 'absolute' }} animate={{ scale: [1, 1.15, 1] }} transition={{ duration: 1.4, repeat: Infinity }}>
+                <motion.svg aria-hidden="true" viewBox="0 0 24 24" width="40" height="40" style={{ position: 'absolute' }} animate={{ scale: [1, 1.07, 1] }} transition={{ duration: 2.8, ease: 'easeInOut', repeat: Infinity }}>
                   <path d="M12 21s-7.5-4.6-9.5-9.1C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 5.4 3.1C14 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.9 19.5 16.4 12 21 12 21z" fill="#8a1c24" />
                 </motion.svg>
               )}
@@ -360,7 +417,7 @@ export function DressCode() {
       <Reveal><p className="muted" style={{ marginTop: 8, maxWidth: 340, marginInline: 'auto' }}>{dc.text}</p></Reveal>
       <div style={{ display: 'flex', justifyContent: 'center', gap: 14, marginTop: 22 }}>
         {dc.swatches.map((c, k) => (
-          <motion.span key={c} initial={{ scale: 0, y: 20 }} whileInView={{ scale: 1, y: 0 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 200, damping: 12, delay: k * 0.1 }}
+          <motion.span key={c} initial={{ opacity: 0, scale: 0.7, y: 14 }} whileInView={{ opacity: 1, scale: 1, y: 0 }} viewport={{ once: true }} transition={soft(k * 0.12)}
             style={{ width: 44, height: 44, borderRadius: '50%', background: c, border: '3px solid #fffaf3', boxShadow: '0 6px 14px -6px rgba(61,33,22,.6)' }} />
         ))}
       </div>
@@ -424,7 +481,7 @@ function CompactCard({ ev }) {
   return (
     <motion.article initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 1, ease }} style={{ ...cardShell, padding: '26px 22px 0', overflow: 'hidden' }}>
       <div style={{ display: 'flex', gap: 18, alignItems: 'center' }}>
-        <motion.div initial={{ scale: 0, rotate: -90 }} whileInView={{ scale: 1, rotate: 0 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 140, damping: 12, delay: 0.2 }}
+        <motion.div initial={{ opacity: 0, scale: 0.6, rotate: -20 }} whileInView={{ opacity: 1, scale: 1, rotate: 0 }} viewport={{ once: true }} transition={soft(0.2)}
           style={{ flex: 'none', width: 90, height: 90, borderRadius: '50%', padding: 6, border: '1px solid rgba(201,162,79,.7)', background: 'radial-gradient(circle, #fffaf0, #f6e6c9)' }}>
           <img src={sLunch} alt="Appetizers in glass cups at a wedding reception" style={{ width: '100%', height: '100%', borderRadius: '50%', objectFit: 'cover' }} />
         </motion.div>
@@ -443,7 +500,7 @@ function CompactCard({ ev }) {
 
 export function Schedule() {
   return (
-    <section id="schedule" className="section grain">
+    <section id="schedule" className="section grain" style={{ paddingBottom: 36 }}>
       <MandalaCorner corner="tr" size={140} opacity={0.2} />
       <Reveal><h2 className="h-section center" style={{ marginBottom: 22 }}>Wedding day schedule</h2></Reveal>
       <DayHeading />
@@ -458,7 +515,7 @@ export function Schedule() {
 export function GiftBox() {
   const [open, setOpen] = useState(false);
   return (
-    <section className="section center" style={{ overflow: 'hidden' }}>
+    <section className="section center" style={{ overflow: 'hidden', paddingTop: 16 }}>
       <Reveal><h2 className="h-section">Gift box</h2></Reveal>
       <div style={{ position: 'relative', height: 260, marginTop: 18 }}>
         {open && <Petals count={18} height={300} seed={31} />}
@@ -471,8 +528,8 @@ export function GiftBox() {
           aria-label={open ? 'Gift box opened' : 'Open gift box'}
           aria-expanded={open}
           onClick={() => setOpen(true)}
-          animate={open ? { y: 30 } : { rotate: [0, -6, 6, -4, 4, 0] }}
-          transition={open ? { duration: 0.6 } : { duration: 0.9, repeat: Infinity, repeatDelay: 2.4 }}
+          animate={open ? { y: 30, rotate: 0 } : { rotate: [0, -2.5, 2.5, 0] }}
+          transition={open ? { duration: 1.4, ease: SOFT_EASE } : { duration: 3.2, repeat: Infinity, repeatDelay: 1.2, ease: 'easeInOut' }}
           style={{ position: 'absolute', left: '50%', bottom: 10, marginLeft: -80, width: 160, height: 170, border: 0, padding: 0, background: 'none', cursor: open ? 'default' : 'pointer' }}
         >
           <svg viewBox="0 0 160 170" width="160" height="170" style={{ position: 'absolute', inset: 0, overflow: 'visible' }}>
@@ -485,18 +542,18 @@ export function GiftBox() {
             {open && <ellipse cx="80" cy="72" rx="56" ry="8" fill="#3d0a10" />}
           </svg>
           <motion.svg viewBox="0 0 160 170" width="160" height="170"
-            animate={open ? { y: -110, x: -30, rotate: -28 } : { y: 0, x: 0, rotate: 0 }}
-            transition={{ type: 'spring', stiffness: 80, damping: 9 }}
+            animate={open ? { y: -100, x: -26, rotate: -20 } : { y: 0, x: 0, rotate: 0 }}
+            transition={{ type: 'spring', stiffness: 30, damping: 12 }}
             style={{ position: 'absolute', inset: 0, overflow: 'visible', originX: 0.1, originY: 0.4 }}>
             <rect x="12" y="50" width="136" height="26" rx="5" fill="url(#boxg)" />
             <rect x="72" y="50" width="16" height="26" fill="url(#ribbon)" />
             <path d="M80 50 C60 20 40 30 52 46 Z M80 50 C100 20 120 30 108 46 Z" fill="url(#ribbon)" />
           </motion.svg>
         </motion.button>
-        {!open && <motion.p className="muted" aria-hidden="true" animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 2, repeat: Infinity }} style={{ position: 'absolute', left: 0, right: 0, top: 10, fontSize: 14, pointerEvents: 'none' }}>Tap to open ✦</motion.p>}
+        {!open && <motion.p className="muted" aria-hidden="true" animate={{ opacity: [0.5, 1, 0.5] }} transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }} style={{ position: 'absolute', left: 0, right: 0, top: 10, fontSize: 14, pointerEvents: 'none' }}>Tap to open ✦</motion.p>}
         <AnimatePresence>
           {open && (
-            <motion.div initial={{ opacity: 0, y: 30, scale: 0.8 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: 0.35, type: 'spring', stiffness: 120, damping: 12 }}
+            <motion.div initial={{ opacity: 0, y: 24, scale: 0.94 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={soft(0.5)}
               className="card" style={{ position: 'absolute', left: 20, right: 20, top: 0, padding: '18px 16px' }} role="status">
               <p className="names" style={{ fontSize: 36 }}>Blessings only</p>
               <p className="muted" style={{ fontSize: 14, marginTop: 4 }}>Your presence is the best gift we could ask for.</p>
@@ -516,8 +573,7 @@ export function Footer() {
       <GoldDust count={22} seed={12} />
       <div style={{ position: 'relative' }}>
         <Reveal><p style={{ font: '400 20px/1.5 var(--serif)', maxWidth: 320, margin: '0 auto' }}>Your presence would be the greatest gift we could receive.</p></Reveal>
-        <Reveal><p className="names" style={{ fontSize: 52, color: 'var(--gold-soft)', marginTop: 22 }}>{wedding.first} &amp; {wedding.second}</p></Reveal>
-        <p className="kicker" style={{ color: 'var(--gold-soft)', marginTop: 10 }}>{wedding.hashtag}</p>
+        <p className="kicker" style={{ color: 'var(--gold-soft)', marginTop: 22 }}>{wedding.hashtag}</p>
         <p style={{ fontSize: 14, marginTop: 20, opacity: 0.8 }}>
           Questions? Call {wedding.contact.name} on <a href={`tel:${wedding.contact.phone.replace(/\s/g, '')}`} style={{ color: 'var(--gold-soft)' }}>{wedding.contact.phone}</a>
         </p>

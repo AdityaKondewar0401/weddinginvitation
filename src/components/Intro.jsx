@@ -34,7 +34,7 @@ export default function Intro({ guest, onOpen }) {
             className="grain damask"
             initial={{ opacity: 0, y: 40, scale: 0.94 }}
             animate={opening ? { opacity: 0, scale: 1.35, y: -20 } : { opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: opening ? 1.1 : 1.2, ease }}
+            transition={{ duration: opening ? 1.5 : 1.4, ease }}
             style={{ position: 'relative', width: '100%', maxWidth: 350, padding: '120px 34px 40px', textAlign: 'center', borderRadius: 6, boxShadow: '0 40px 80px rgba(0,0,0,.5)', overflow: 'hidden' }}
           >
             <MandalaCorner corner="tl" size={170} opacity={0.3} />
@@ -49,7 +49,7 @@ export default function Intro({ guest, onOpen }) {
               transition={{ delay: 0.6, duration: 0.8 }}
               style={{ position: 'absolute', top: 40, left: '50%', marginLeft: -26, width: 52, height: 52, borderRadius: '50%', background: 'var(--brown)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 8px 16px -6px rgba(61,33,22,.7)' }}
             >
-              <motion.svg width="22" height="22" viewBox="0 0 24 24" fill="#fbeee0" animate={{ scale: [1, 1.18, 1, 1.12, 1] }} transition={{ duration: 1.6, repeat: Infinity, repeatDelay: 0.6 }}>
+              <motion.svg width="22" height="22" viewBox="0 0 24 24" fill="#fbeee0" animate={{ scale: [1, 1.08, 1] }} transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}>
                 <path d="M12 21s-7.5-4.6-9.5-9.1C1 8.4 3.2 5 6.6 5c2 0 3.4 1.1 5.4 3.1C14 6.1 15.4 5 17.4 5 20.8 5 23 8.4 21.5 11.9 19.5 16.4 12 21 12 21z" />
               </motion.svg>
             </motion.div>
@@ -69,7 +69,7 @@ export default function Intro({ guest, onOpen }) {
               style={{ marginTop: 24 }}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0, boxShadow: ['0 0 0 0 rgba(91,52,35,.45)', '0 0 0 14px rgba(91,52,35,0)'] }}
-              transition={{ opacity: { delay: 1.9 }, y: { delay: 1.9 }, boxShadow: { duration: 1.8, repeat: Infinity, delay: 2.2 } }}
+              transition={{ opacity: { delay: 1.9 }, y: { delay: 1.9 }, boxShadow: { duration: 2.8, repeat: Infinity, delay: 2.2, ease: 'easeOut' } }}
               whileTap={{ scale: 0.94 }}
             >
               Open

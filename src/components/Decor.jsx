@@ -62,7 +62,7 @@ export function DateBlock({ date, light = false }) {
         initial={{ scale: 0.6, opacity: 0 }}
         whileInView={{ scale: 1, opacity: 1 }}
         viewport={{ once: true }}
-        transition={{ type: 'spring', stiffness: 160, damping: 12 }}
+        transition={{ type: 'spring', stiffness: 42, damping: 16 }}
         style={{ font: '400 54px/1 var(--serif)' }}
       >
         {num}
@@ -109,7 +109,7 @@ export function DrawnMandala({ side = 'left', top = 200, size = 230, opacity = 0
       ))}
       <motion.circle cx="100" cy="100" r="34" {...draw(2.4, 1.2)} />
       <motion.circle cx="100" cy="100" r="12" {...draw(3.4, 0.8)} />
-      <motion.circle cx="100" cy="100" r="4" fill="#b9893f" stroke="none" initial={{ scale: 0 }} animate={start ? { scale: 1 } : {}} transition={{ delay: delay + 3.8, type: 'spring' }} />
+      <motion.circle cx="100" cy="100" r="4" fill="#b9893f" stroke="none" initial={{ scale: 0 }} animate={start ? { scale: 1 } : {}} transition={{ delay: delay + 3.8, type: 'spring', stiffness: 42, damping: 16 }} />
     </motion.svg>
   );
 }

@@ -45,6 +45,9 @@ function startDrone() {
       master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
       setTimeout(() => ctx.close(), 800);
     },
+    pause() { ctx.suspend(); },
+    resume() { ctx.resume(); },
+    kill() { clearInterval(timer); ctx.close(); },
   };
 }
 
@@ -72,6 +75,9 @@ function startSong() {
         let w = audio.volume;
         const out = setInterval(() => { w = Math.max(0, w - 0.08); audio.volume = w; if (w <= 0) { clearInterval(out); audio.pause(); } }, 60);
       },
+      pause() { clearInterval(fade); audio.pause(); },
+      resume() { audio.volume = 0.8; audio.play().catch(() => {}); },
+      kill() { clearInterval(fade); audio.pause(); audio.src = ''; },
     };
   });
 }
@@ -92,6 +98,29 @@ export default function Music({ autoStart }) {
   }, [autoStart]);
   useEffect(() => () => drone.current?.stop?.(), []);
 
+  // The song stops when the guest leaves: closing the tab, switching to another
+  // tab or app, or locking the phone. If it was playing, it carries on when they come back.
+  const pausedByLeaving = useRef(false);
+  useEffect(() => {
+    const onVisibility = () => {
+      const h = drone.current;
+      if (!h || typeof h !== 'object') return;
+      if (document.hidden) {
+        if (on) { h.pause?.(); pausedByLeaving.current = true; }
+      } else if (pausedByLeaving.current) {
+        pausedByLeaving.current = false;
+        h.resume?.();
+      }
+    };
+    const onLeave = () => { drone.current?.kill?.(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', onLeave);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', onLeave);
+    };
+  }, [on]);
+
   const toggle = () => {
     if (on) { drone.current?.stop?.(); drone.current = null; setOn(false); }
     else { startMusic().then((h) => { drone.current = h; setOn(!!h); }); }
@@ -107,7 +136,7 @@ export default function Music({ autoStart }) {
           aria-pressed={on}
           initial={{ scale: 0, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          transition={{ delay: 1.6, type: 'spring' }}
+          transition={{ delay: 1.6, type: 'spring', stiffness: 42, damping: 16 }}
           style={{ position: 'fixed', right: 'max(16px, calc(50vw - 224px))', bottom: 20, zIndex: 50, width: 52, height: 52, borderRadius: '50%', border: '1px solid rgba(226,199,142,.6)', background: 'var(--brown)', boxShadow: '0 10px 20px -8px rgba(0,0,0,.5)', display: 'flex', alignItems: 'flex-end', justifyContent: 'center', gap: 3, padding: '0 0 17px', cursor: 'pointer' }}
         >
           {[0.5, 0.9, 0.65, 1].map((h, k) => (

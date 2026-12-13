@@ -23,6 +23,15 @@ export const wedding = {
     { role: "Groom's parents", title: 'Mr. & Mrs.', names: ['Shyam Chikhlikar', 'Deepali Chikhlikar'], address: '' },
   ],
 
+  // "The two of us" section. Put photos in src/assets (for example
+  // rutuja.jpg and tejas.jpg) and write their names in photo. null shows a
+  // placeholder with the initial. The lines are samples: rewrite them.
+  couple: {
+    intro: 'Two families, one celebration. We are so happy to begin this new chapter with the people we love around us.',
+    bride: { name: 'Rutuja', line: 'Warm, thoughtful and always the first to laugh.', photo: null },
+    groom: { name: 'Tejas', line: 'Calm, curious and happiest with family around.', photo: null },
+  },
+
   ceremony: {
     title: 'Mangalashtaka',
     venue: 'Orson Lakeview Resort, Alkuti',
